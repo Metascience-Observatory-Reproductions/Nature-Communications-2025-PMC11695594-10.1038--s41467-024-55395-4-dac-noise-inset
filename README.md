@@ -78,6 +78,16 @@ Fig. 2f inset, blue dots, with page coordinates as stored in the PDF. "Generated
   </tbody>
 </table>
 
+## Figure overlays
+
+Red ring: a published dot the generator reproduces. Black `+`: the generated value, at the dot's own x position. Grey ring: an extracted dot of the inset that is not reproduced (the red series) (`python make_overlays.py`).
+
+![Figure 2f: 101 of 202 points reproduced](overlays/figure_2_overlay.png)
+Figure 2 of Huang et al. 2025 (CC BY-NC-ND 4.0), with markers added.
+
+![Figure 2f inset, close-up: 101 of 202 points reproduced](overlays/figure_2_zoom_inset.png)
+Close-up of Figure 2 of Huang et al. 2025 (CC BY-NC-ND 4.0), with markers added.
+
 ## Supporting observations (`python checks.py`)
 
 1. **Stored precision.** All 202 coordinates are three-decimal values written as 32-bit floats (e.g. 472.726 appears as 472.726013183).
@@ -164,6 +174,7 @@ cover the rest of the reproduction.
 | `dac_inset_points.csv` | the 202 plotted dots of the Fig. 2f inset as stored in the article PDF (page coordinates) |
 | `extract_from_pdf.py` | optional: reads the dots out of the PDF with PyMuPDF (`pip install pymupdf`; PDF in `sources/`) |
 | `replay.py` | regenerates the blue dots with NumPy and compares every coordinate; exits non-zero on any mismatch |
+| `make_overlays.py`, `overlays/` | draws the reproduced dots and the generated values on Fig. 2f and its inset (PyMuPDF, matplotlib; PDF in `sources/`) and writes the PNGs shown under Figure overlays |
 | `replay.m`, `mt19937_seed5489_state.txt` | the same recipe in MATLAB / GNU Octave, with the state file Octave loads |
 | `screen/` | the red series (`red_y.csv`) and the `rngdetect screen` result for it (`red_y.screen.json`) |
 | `checks.py` | consistency checks that need no PDF |
@@ -177,6 +188,7 @@ cover the rest of the reproduction.
 pip install -r requirements.txt
 python replay.py
 python checks.py
+python make_overlays.py
 octave --no-gui --quiet replay.m
 cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
 ```

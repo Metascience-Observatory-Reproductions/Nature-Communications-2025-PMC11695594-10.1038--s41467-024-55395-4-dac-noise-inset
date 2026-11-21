@@ -6,6 +6,7 @@
 - The recipe is `level + 0.005 V × rand` on the inset's `|Vout, DAC|` axis: level 0.2258838 V for dots 1–51 and 0.2390406 V for dots 52–101, drawn in order from stream positions 12149–12249.
 - The paper presents the inset as measured oscilloscope data ("The analog voltage output values of DAC were measured (Fig. 2f), and the inset magnified the signal and noise curves"). It does not say that any value was simulated.
 - At any of 600 neighbouring stream offsets, none of the 101 dots reproduces; the red dots of the same inset (101) are not reproduced (see *Not explained*).
+- **The authors' deposited source data for Fig. 2f is also generated:** all 1200 values of the Figshare file "Figure 2 (f).xlsx" equal `level + 0.002 V × rand` from the same stream, draws 345252–346451 (see *Deposited source data*).
 
 **Paper.** Huang X., Tong L., Xu L., et al. (20 authors; last author Ye L.). "2D MoS2-based reconfigurable analog hardware." *Nature Communications* 16 (2025).
 [doi:10.1038/s41467-024-55395-4](https://doi.org/10.1038/s41467-024-55395-4) ·
@@ -49,6 +50,25 @@ disp(y(1:5)')
 - **Run.** `python replay.py` (NumPy only) or `octave --no-gui --quiet replay.m` prints, as its last line:
 
       101 of 101 published coordinates reproduced at their stored precision (3 decimals).
+
+## Deposited source data (Figshare)
+
+The Data availability statement points to Figshare [10.6084/m9.figshare.27642318](https://doi.org/10.6084/m9.figshare.27642318) (CC BY 4.0). Its `Figure 2 (f).xlsx` (downloaded 2026-11-21, unchanged in `figshare/`) holds the six steps of the main panel: 1200 rows, time 0.005–6.000 s, one voltage column. It has no inset data and no noise series. `figshare/fig2f_source_data.csv` lists the cells as stored (17 significant digits).
+
+Every value is a step level plus 0.002 V times a draw from MATLAB's default stream:
+
+```python
+import numpy as np
+u = np.random.RandomState(5489).random_sample(346452)[345252:]   # = MATLAB rng('default'); rand, draws 345252-346451
+L = [0.253868736715, 0.268475810447, 0.636496175408, 1.887108800616, 1.436350752147, 3.068476925219]   # V
+v = np.concatenate([L[k] + 0.002 * u[200*k:200*(k+1)] for k in range(6)])
+```
+
+- **One run** of 1200 draws; each step continues where the previous one ended.
+- **The levels** are fitted; each is the voltage printed on its step (0.255, 0.269, 0.637, 1.889, 1.437, 3.070 V) minus 0.001 V, so each step is its printed value ± 1 mV of uniform noise.
+- **Run** `python replay_figshare.py`; its last line is `1200 of 1200 deposited values reproduced within 1e-14 V.` The largest difference is 7.1e-15 V; 96 values agree to the last bit (the levels are fitted, so the rest agree to rounding). `compare_figshare.csv` lists every value.
+- **No sign of a measurement:** each step is flat (kurtosis 1.75–1.92; uniform: 1.8), and shows no digitiser quantisation.
+- **Not the inset's numbers.** For 0–2 s the deposit sits at 0.2549 and 0.2695 V with ± 1 mV spread; the inset that the text says magnifies this region shows 0.228 and 0.241 V with 5 mV spread, from draws 12149–12249. Both spreads are far above the stated 24 μV noise.
 
 ## Published vs generated values
 
@@ -98,16 +118,15 @@ Close-up of Figure 2 of Huang et al. 2025 (CC BY-NC-ND 4.0), with markers added.
 
 ## Not explained
 
-- **The red dots.** The 101 red dots of the inset (V<sub>noise</sub>) are not reproduced by the stream (check 4); `rngdetect screen` of the 101 red y positions (3 decimals, `screen/red_y.csv`) against the main index (1,105 seeds, 29 generator variants, CPU, without `--deep`) found no hit (`screen/red_y.screen.json`). A `--deep` run timed out after 600 s without a hit, so it is not evidence either way. The red series may be measured, or it may come from a generator outside the index.
-- **The 12149 earlier draws.** What they were used for is unknown; they may belong to other plots made in the same MATLAB session.
+- **The red dots.** The 101 red dots of the inset (V<sub>noise</sub>) are not reproduced by the stream (check 4), and `rngdetect screen` of their y positions (`screen/red_y.csv`, main index, CPU, without `--deep`) found no hit (`screen/red_y.screen.json`). They may be measured, or come from a generator outside the index.
+- **The earlier draws.** What draws 0–12148 and 12250–345251 were used for is unknown; they may belong to other figures made in the same MATLAB session.
 - **The levels.** 0.2258838 and 0.2390406 V are not round numbers, and their difference does not equal the quoted 14.15 mV (check 5). The levels may be tied to a different axis offset than the one read from the figure.
-- **The size of the blue spread.** The dots span about 4.9 mV although the text puts the circuit noise at 24 μV; the blue and red dots may show different quantities.
-- **The rest of the figure.** The line traces of panels f–g and the bar charts were not examined.
-- **Software.** The paper names no plotting or analysis software; the MATLAB form is the stream's, not a statement about what the authors used.
+- **The rest of the figure.** The line traces of panel g and the bar charts were not examined; the main trace of panel f is covered by the deposited source data (see *Deposited source data*).
+- **Software.** The paper names none; the MATLAB form is the stream's, not a claim about what the authors used.
 
 ## Open checks
 
-- Compare the inset with the Figshare data (10.6084/m9.figshare.27642318) and with the oscilloscope export; that dataset was not downloaded here.
+- The Figshare deposit has source data for other panels too (Fig. 1c–d, 2b, 2c, 2g, 3c, 3g, 4c, 4e, 4f); these were not checked.
 - Ask the authors how the inset's blue and red traces were produced and what the 12149 earlier draws were.
 - Check the rest of Fig. 2 and the supplementary notes (S3, S4, S6) for the same stream.
 
@@ -177,6 +196,8 @@ cover the rest of the reproduction.
 | `make_overlays.py`, `overlays/` | draws the reproduced dots and the generated values on Fig. 2f and its inset (PyMuPDF, matplotlib; PDF in `sources/`) and writes the PNGs shown under Figure overlays |
 | `replay.m`, `mt19937_seed5489_state.txt` | the same recipe in MATLAB / GNU Octave, with the state file Octave loads |
 | `screen/` | the red series (`red_y.csv`) and the `rngdetect screen` result for it (`red_y.screen.json`) |
+| `figshare/` | the authors' deposited `Figure 2 (f).xlsx` (Figshare, CC BY 4.0, unchanged) and `fig2f_source_data.csv`, its 1200 cells as stored |
+| `replay_figshare.py` | regenerates the 1200 deposited values with NumPy and compares them; writes `compare_figshare.csv`, exits non-zero on any mismatch |
 | `checks.py` | consistency checks that need no PDF |
 | `compare.csv` | published, generated (exact output) and diff (published − generated), written by `replay.py` |
 | `sources/` | the article PDF for local reference; not committed (see `.gitignore`) |
@@ -187,6 +208,7 @@ cover the rest of the reproduction.
 ```
 pip install -r requirements.txt
 python replay.py
+python replay_figshare.py
 python checks.py
 python make_overlays.py
 octave --no-gui --quiet replay.m
